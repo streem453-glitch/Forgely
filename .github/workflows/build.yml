@@ -36,6 +36,8 @@ jobs:
             cat /tmp/parts/part-* > /tmp/src.zip
             rm -rf /tmp/parts
             mkdir /tmp/src && unzip -q /tmp/src.zip -d /tmp/src
+            # Windows-пути к ключу подписи (C:\...) ломают Gradle на Linux; для debug-сборки ключ не нужен
+            find /tmp/src -name 'build.gradle*' -exec sed -i -E '/storeFile.*[A-Za-z]:[\\/]/ s#^#// #' {} +
             G=$(find /tmp/src -name gradlew | head -1)
             [ -z "$G" ] && { echo "В архиве нет файла gradlew"; exit 1; }
             cd "$(dirname "$G")" && chmod +x gradlew
