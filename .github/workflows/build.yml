@@ -21,7 +21,12 @@ jobs:
     steps:
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 17}
-      - uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKM=$(ls "$SDK"/cmdline-tools/*/bin/sdkmanager | head -1)
+          yes | "$SDKM" --sdk_root="$SDK" --licenses > /dev/null || true
+          echo "sdk.dir=$SDK" > /tmp/local.properties
       - name: Build
         run: |
           set -o pipefail
